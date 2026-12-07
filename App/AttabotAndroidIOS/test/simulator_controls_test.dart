@@ -1,6 +1,9 @@
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:proyecto_tec/features/simulator/components/grid_simulator.dart';
+import 'package:proyecto_tec/shared/styles/colors.dart';
 
 Finder get _gridPainterFinder => find.byWidgetPredicate(
       (widget) =>
@@ -17,6 +20,7 @@ Widget _buildSimulation({
   required int stopSignal,
   List<String> instructions = const ['Avanzar 180 cm'],
   ValueChanged<String>? onInstructionChange,
+  ValueChanged<CompletedSimulatorRoute>? onRouteCompleted,
   int restartSignal = 0,
 }) {
   return MaterialApp(
@@ -30,6 +34,7 @@ Widget _buildSimulation({
           stopSignal: stopSignal,
           restartSignal: restartSignal,
           onInstructionChange: onInstructionChange,
+          onRouteCompleted: onRouteCompleted,
         ),
       ),
     ),
@@ -49,6 +54,61 @@ void main() {
       await tester.pump(const Duration(milliseconds: 50));
     }
   }
+
+  testWidgets('PNG contains both legs of a completed route outside the view',
+      (tester) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(400, 800);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    addTearDown(tester.view.resetPhysicalSize);
+    CompletedSimulatorRoute? route;
+    await tester.pumpWidget(
+      _buildSimulation(
+        paused: false,
+        stopSignal: 0,
+        instructions: const [
+          'Avanzar 216 cm',
+          'Girar a la derecha 90°',
+          'Lápiz activado',
+          'Avanzar 144 cm',
+        ],
+        onRouteCompleted: (completed) => route = completed,
+      ),
+    );
+    await elapse(tester, 9500);
+    expect(route, isNull);
+    await elapse(tester, 2500);
+    expect(route, isNotNull);
+
+    await tester.runAsync(() async {
+      final png = await route!.toPng();
+      final codec = await ui.instantiateImageCodec(png);
+      try {
+        final image = (await codec.getNextFrame()).image;
+        try {
+          // The 180 × 180 viewport cannot fit either leg at the original scale.
+          expect(image.width, closeTo(360, 1));
+          expect(image.height, closeTo(504, 1));
+          final pixels = (await image.toByteData())!;
+          int pixel(int x, int y) {
+            final offset = (y * image.width + x) * 4;
+            return 0xFF000000 |
+                (pixels.getUint8(offset) << 16) |
+                (pixels.getUint8(offset + 1) << 8) |
+                pixels.getUint8(offset + 2);
+          }
+
+          expect(pixel(36, image.height - 36), primaryBlue.toARGB32());
+          expect(pixel(image.width ~/ 2, 36), secondaryPurple.toARGB32());
+          expect(pixel(image.width - 36, 36), secondaryPurple.toARGB32());
+        } finally {
+          image.dispose();
+        }
+      } finally {
+        codec.dispose();
+      }
+    });
+  });
 
   testWidgets('wait lasts 5 active seconds and pause preserves remaining time',
       (tester) async {

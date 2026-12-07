@@ -1,4 +1,5 @@
 import 'dart:math';
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:proyecto_tec/shared/styles/colors.dart';
@@ -29,6 +30,7 @@ class SimulationArea extends StatefulWidget {
   final void Function(String)? onInstructionChange;
   final void Function(bool)? onExecutionStateChanged;
   final void Function(bool)? onCycleExecutionStateChanged;
+  final ValueChanged<CompletedSimulatorRoute>? onRouteCompleted;
   final int stopSignal;
   final int restartSignal;
   final bool useImage;
@@ -45,6 +47,7 @@ class SimulationArea extends StatefulWidget {
     this.onInstructionChange,
     this.onExecutionStateChanged,
     this.onCycleExecutionStateChanged,
+    this.onRouteCompleted,
     this.stopSignal = 0,
     this.restartSignal = 0,
     this.useImage = false,
@@ -57,6 +60,7 @@ class SimulationArea extends StatefulWidget {
 }
 
 class _SimulationAreaState extends State<SimulationArea> {
+  static const _gridLineColor = Color(0xFFC8CDD8);
   Offset worldPosition = Offset.zero;
   Offset previousWorldPosition = Offset.zero;
   double rotation = 0;
@@ -440,6 +444,11 @@ class _SimulationAreaState extends State<SimulationArea> {
     widget.onInstructionChange?.call('Ciclo cerrado');
     widget.onCycleExecutionStateChanged?.call(false);
     widget.onExecutionStateChanged?.call(false);
+    if (trailSegments.isNotEmpty) {
+      widget.onRouteCompleted?.call(
+        CompletedSimulatorRoute._(trailSegments, _gridCellSize),
+      );
+    }
   }
 
   double _radians(double degrees) => degrees * pi / 180;
@@ -568,7 +577,6 @@ class _SimulationAreaState extends State<SimulationArea> {
         final objectSize = _gridCellSize * SimulatorScale.robotFootprintCells;
         final robotLeft = (size.width - objectSize) / 2;
         final robotTop = (size.height - objectSize) / 2;
-        const gridLineColor = Color(0xFFC8CDD8);
 
         return Container(
           width: widget.width,
@@ -611,7 +619,7 @@ class _SimulationAreaState extends State<SimulationArea> {
                                       -animatedWorldPosition.dx,
                                       -animatedWorldPosition.dy,
                                     ),
-                                    lineColor: gridLineColor,
+                                    lineColor: _gridLineColor,
                                     backgroundColor: Colors.white,
                                     backgroundImage: widget.backgroundImage,
                                   ),
@@ -818,6 +826,66 @@ class GridBackgroundPainter extends CustomPainter {
         oldDelegate.lineColor != lineColor ||
         oldDelegate.backgroundColor != backgroundColor ||
         oldDelegate.backgroundImage != backgroundImage;
+  }
+}
+
+/// Snapshot of a finished route, with coordinates in the simulator's grid.
+class CompletedSimulatorRoute {
+  static const _maxImageSide = 2048;
+
+  final List<_TrailSegment> _segments;
+  final double _cellSize;
+
+  CompletedSimulatorRoute._(List<_TrailSegment> segments, this._cellSize)
+      : _segments = List.unmodifiable(segments);
+
+  Future<Uint8List> toPng() async {
+    var bounds = Rect.fromPoints(_segments.first.start, _segments.first.end);
+    for (final segment in _segments.skip(1)) {
+      bounds =
+          bounds.expandToInclude(Rect.fromPoints(segment.start, segment.end));
+    }
+
+    final paddedBounds = bounds.inflate(_cellSize);
+    final scale = min(
+      1.0,
+      _maxImageSide / max(paddedBounds.width, paddedBounds.height),
+    );
+    final width = min(_maxImageSide, (paddedBounds.width * scale).ceil());
+    final height = min(_maxImageSide, (paddedBounds.height * scale).ceil());
+    final size = Size(width / scale, height / scale);
+
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder)..scale(scale);
+    GridBackgroundPainter(
+      cellSize: _cellSize,
+      offset: -bounds.center,
+      lineColor: _SimulationAreaState._gridLineColor,
+      backgroundColor: Colors.white,
+    ).paint(canvas, size);
+    _PenTrailPainter(
+      segments: _segments,
+      segmentCount: _segments.length,
+      cycleBoundaryMarkers: const [],
+      cycleBoundaryMarkerCount: 0,
+      markers: const [],
+      markerCount: 0,
+      worldPosition: bounds.center,
+    ).paint(canvas, size);
+
+    final picture = recorder.endRecording();
+    try {
+      final image = await picture.toImage(width, height);
+      try {
+        final data = await image.toByteData(format: ui.ImageByteFormat.png);
+        if (data == null) throw StateError('Could not encode the route as PNG');
+        return Uint8List.sublistView(data);
+      } finally {
+        image.dispose();
+      }
+    } finally {
+      picture.dispose();
+    }
   }
 }
 
@@ -1052,7 +1120,7 @@ class _PenTrailPainter extends CustomPainter {
   final List<_InstructionMarker> markers;
   final int markerCount;
   final Offset worldPosition;
-  final Offset targetWorldPosition;
+  final Offset? targetWorldPosition;
 
   _PenTrailPainter({
     required this.segments,
@@ -1062,7 +1130,7 @@ class _PenTrailPainter extends CustomPainter {
     required this.markers,
     required this.markerCount,
     required this.worldPosition,
-    required this.targetWorldPosition,
+    this.targetWorldPosition,
   });
 
   Offset _toScreen(Offset world, Size size) {

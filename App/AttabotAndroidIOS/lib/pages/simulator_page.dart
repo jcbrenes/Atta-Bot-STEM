@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:convert';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:file_saver/file_saver.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:proyecto_tec/pages/bot_control_page.dart';
@@ -37,6 +38,8 @@ class _SimulatorPageState extends State<SimulatorPage> {
   bool isExecutingCycleInstruction = false;
   int stopSignal = 0;
   int restartSignal = 0;
+  CompletedSimulatorRoute? _completedRoute;
+  bool _exportingRoute = false;
   SimulatorBackground? _standaloneBackground;
   SimulatorBackground get _background =>
       widget.background ?? (_standaloneBackground ??= SimulatorBackground());
@@ -202,8 +205,36 @@ class _SimulatorPageState extends State<SimulatorPage> {
       restartSignal++;
       isPaused = false;
       isExecutingInstructions = true;
+      _completedRoute = null;
       currentInstruction = '';
     });
+  }
+
+  Future<void> _exportRoute() async {
+    final route = _completedRoute;
+    if (route == null || _exportingRoute) return;
+    setState(() => _exportingRoute = true);
+    try {
+      final png = await route.toPng();
+      if (!mounted) return;
+      final savedPath = await FileSaver.instance.saveAs(
+        name: 'recorrido_atta_bot',
+        bytes: png,
+        fileExtension: 'png',
+        mimeType: MimeType.png,
+      );
+      if (!mounted || savedPath == null) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Recorrido guardado como PNG')),
+      );
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('No se pudo exportar el recorrido')),
+      );
+    } finally {
+      if (mounted) setState(() => _exportingRoute = false);
+    }
   }
 
   Future<void> _editInstructions() async {
@@ -335,14 +366,35 @@ class _SimulatorPageState extends State<SimulatorPage> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        'Simulador',
-                        style: TextStyle(
-                          color: neutralWhite,
-                          fontSize: titleSize,
-                          fontWeight: FontWeight.w700,
-                          fontFamily: 'Poppins',
-                        ),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              'Simulador',
+                              style: TextStyle(
+                                color: neutralWhite,
+                                fontSize: titleSize,
+                                fontWeight: FontWeight.w700,
+                                fontFamily: 'Poppins',
+                              ),
+                            ),
+                          ),
+                          TextButton.icon(
+                            style: TextButton.styleFrom(
+                              foregroundColor: neutralWhite,
+                              disabledForegroundColor: Colors.white54,
+                              minimumSize: const Size(0, 34),
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 6),
+                            ),
+                            onPressed:
+                                _completedRoute == null || _exportingRoute
+                                    ? null
+                                    : _exportRoute,
+                            icon: const Icon(Icons.download, size: 18),
+                            label: const Text('Exportar recorrido'),
+                          ),
+                        ],
                       ),
                       SizedBox(height: 4 * uiScale),
                       Row(
@@ -598,6 +650,9 @@ class _SimulatorPageState extends State<SimulatorPage> {
                                     });
                                   }
                                 });
+                              },
+                              onRouteCompleted: (route) {
+                                setState(() => _completedRoute = route);
                               },
                               stopSignal: stopSignal,
                               restartSignal: restartSignal,
