@@ -1,7 +1,8 @@
 # Guía práctica de parámetros `SET`
 
 Qué hace cada valor que muestra `SHOW`, cuándo tocarlo y qué síntoma corrige.
-Rangos exactos y detalles del controlador: `Control_movimiento_V2.md`.
+Rangos exactos y detalles del controlador: `Control_movimiento_V2.md`. Cuánto
+cambia el dibujo cada valor (y cuáles no lo cambian): `Movimiento_y_precision.md`.
 
 Unidades: distancia en mm, velocidad en mm/s, aceleración en mm/s², PWM de
 0 a 255 (8 bits, sin importar `pwmhz`). `r`/`l` = rueda derecha/izquierda.
@@ -23,8 +24,11 @@ Los parámetros se dividen en tres clases:
 | `rradius`, `lradius` | Radio efectivo de la rueda (22). | Igual que PPR. Se deja en 22 y se ajusta PPR. |
 | `track` | Separación efectiva entre ruedas. Convierte grados en mm de giro. | **Todos** los giros se quedan cortos (track bajo) o se pasan (track alto). |
 
-Cómo calibrar: la prueba del cuadrado (`Calibracion_cuadrado.md`) calcula
-`rppr`, `lppr` y `track` a la vez. No cambie PPR para hacer el robot más rápido.
+Cómo calibrar: primero PPR (contando vueltas a mano), después `track` con el
+octágono de 20 cm (1 mm de `track` ≈ 1,4 cm de cierre). Si las rectas se curvan,
+la prueba del cuadrado (`Calibracion_cuadrado.md`) calcula `rppr`, `lppr` y
+`track` a la vez. Cambiar el PPR también cambia los giros (1 % de PPR ≈ 1,2 mm
+de `track`): revisar el octágono después. No cambie PPR para hacer el robot más rápido.
 
 ## 2. Velocidad — perfil común
 

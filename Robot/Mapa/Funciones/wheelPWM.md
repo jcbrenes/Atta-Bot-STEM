@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: MotionControl.h
-linea: 249
+linea: 250
 ---
 # wheelPWM
 
@@ -23,7 +23,7 @@ linea: 249
 >
 > @return PWM entre 0 y maxPWM.
 
-**Archivo:** [[MotionControl.h]] · línea 249
+**Archivo:** [[MotionControl.h]] · línea 250
 
 ```cpp
 inline int wheelPWM(const WheelConfig& c, const DriveCalibration& d, WheelState& s, float dt, float maxPWM, bool starting)

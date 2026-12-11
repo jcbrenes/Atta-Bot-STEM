@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: CodigoESP32.ino
-linea: 1274
+linea: 1291
 ---
 # leerBluetooth
 
@@ -15,7 +15,7 @@ linea: 1274
 > activo (calibrationIdle, configReady y motion.fault). Si interpreta el programa, activa
 > el pulso recibeProgra para que el LED parpadee en azul.
 
-**Archivo:** [[CodigoESP32.ino]] · línea 1274
+**Archivo:** [[CodigoESP32.ino]] · línea 1291
 
 ```cpp
 void leerBluetooth()

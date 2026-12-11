@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: MotionControl.h
-linea: 152
+linea: 153
 ---
 # validTurnConfig
 
@@ -13,7 +13,7 @@ linea: 152
 >
 > @return true si se puede usar y guardar.
 
-**Archivo:** [[MotionControl.h]] · línea 152
+**Archivo:** [[MotionControl.h]] · línea 153
 
 ```cpp
 inline bool validTurnConfig(const TurnConfig& c)

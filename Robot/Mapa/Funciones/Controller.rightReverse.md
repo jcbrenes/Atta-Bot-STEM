@@ -1,7 +1,7 @@
 ---
 tags: [metodo]
 archivo: MotionControl.h
-linea: 296
+linea: 297
 ---
 # Controller.rightReverse
 
@@ -11,7 +11,7 @@ linea: 296
 >
 > @return true si la rueda derecha debe ir hacia atrás.
 
-**Archivo:** [[MotionControl.h]] · línea 296
+**Archivo:** [[MotionControl.h]] · línea 297
 
 ```cpp
 bool rightReverse() const

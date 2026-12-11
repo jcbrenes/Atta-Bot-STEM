@@ -1,7 +1,7 @@
 ---
 tags: [metodo]
 archivo: MotionControl.h
-linea: 478
+linea: 479
 ---
 # Controller.reference
 
@@ -17,7 +17,7 @@ linea: 478
 > @param c Perfil de movimiento.
 > @param requested Velocidad pedida para esta rueda (crucero ± corrección de sync), mm/s.
 
-**Archivo:** [[MotionControl.h]] · línea 478
+**Archivo:** [[MotionControl.h]] · línea 479
 
 ```cpp
 void reference(WheelState& s, const MotionConfig& c, float requested)

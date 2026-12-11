@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: CodigoESP32.ino
-linea: 1307
+linea: 1324
 ---
 # controlServo
 
@@ -14,7 +14,7 @@ linea: 1307
 >
 > @return Siempre true, porque la escritura al servo no informa errores.
 
-**Archivo:** [[CodigoESP32.ino]] · línea 1307
+**Archivo:** [[CodigoESP32.ino]] · línea 1324
 
 ```cpp
 bool controlServo(bool set)

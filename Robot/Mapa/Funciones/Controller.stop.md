@@ -1,13 +1,13 @@
 ---
 tags: [metodo]
 archivo: MotionControl.h
-linea: 307
+linea: 308
 ---
 # Controller.stop
 
 > Termina la maniobra: PWM, referencias e integrales a cero. No borra el fallo.
 
-**Archivo:** [[MotionControl.h]] · línea 307
+**Archivo:** [[MotionControl.h]] · línea 308
 
 ```cpp
 void stop()

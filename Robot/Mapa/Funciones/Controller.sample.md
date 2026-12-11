@@ -1,7 +1,7 @@
 ---
 tags: [metodo]
 archivo: MotionControl.h
-linea: 388
+linea: 389
 ---
 # Controller.sample
 
@@ -19,7 +19,7 @@ linea: 388
 > @param dt Tiempo desde la muestra anterior, s.
 > @param filterMs Constante del filtro de velocidad, ms.
 
-**Archivo:** [[MotionControl.h]] · línea 388
+**Archivo:** [[MotionControl.h]] · línea 389
 
 ```cpp
 static void sample(WheelState& s, const WheelConfig& c, uint32_t ticks, uint32_t now, float dt, float filterMs)

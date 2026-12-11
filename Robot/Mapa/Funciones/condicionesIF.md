@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: CodigoESP32.ino
-linea: 876
+linea: 893
 ---
 # condicionesIF
 
@@ -11,7 +11,7 @@ linea: 876
 > sensorNoImporta para un ELSE sin condición. Según el caso llama a validacionIf() con las
 > lecturas (o sus negaciones) ya capturadas en loop().
 
-**Archivo:** [[CodigoESP32.ino]] · línea 876
+**Archivo:** [[CodigoESP32.ino]] · línea 893
 
 ```cpp
 void condicionesIF()

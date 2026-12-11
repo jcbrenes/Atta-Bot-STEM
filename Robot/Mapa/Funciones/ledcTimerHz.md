@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: CodigoESP32.ino
-linea: 297
+linea: 314
 ---
 # ledcTimerHz
 
@@ -18,7 +18,7 @@ linea: 297
 >
 > @return Frecuencia en Hz, o 0 si el pin no tiene un bus LEDC asociado.
 
-**Archivo:** [[CodigoESP32.ino]] · línea 297
+**Archivo:** [[CodigoESP32.ino]] · línea 314
 
 ```cpp
 uint32_t ledcTimerHz(uint8_t pin)

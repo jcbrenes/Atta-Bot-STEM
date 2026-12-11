@@ -1,7 +1,7 @@
 ---
 tags: [metodo]
 archivo: MotionControl.h
-linea: 345
+linea: 346
 ---
 # Controller.begin
 
@@ -25,7 +25,7 @@ linea: 345
 >
 > @return true si quedó una maniobra activa.
 
-**Archivo:** [[MotionControl.h]] · línea 345
+**Archivo:** [[MotionControl.h]] · línea 346
 
 ```cpp
 bool begin(float amount, bool turn, uint32_t now, uint32_t r, uint32_t l, const MotionConfig& c, const TurnConfig& turnConfig = TurnConfig{})

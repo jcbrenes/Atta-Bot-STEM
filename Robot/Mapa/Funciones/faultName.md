@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: MotionControl.h
-linea: 128
+linea: 129
 ---
 # faultName
 
@@ -11,7 +11,7 @@ linea: 128
 >
 > @return Texto fijo en mayúsculas ("RIGHT_STALL", "CONTROL_LATE", ...).
 
-**Archivo:** [[MotionControl.h]] · línea 128
+**Archivo:** [[MotionControl.h]] · línea 129
 
 ```cpp
 inline const char* faultName(Fault f)

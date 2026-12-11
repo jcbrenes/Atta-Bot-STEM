@@ -1,7 +1,7 @@
 ---
 tags: [metodo]
 archivo: MotionControl.h
-linea: 319
+linea: 320
 ---
 # Controller.fail
 
@@ -9,7 +9,7 @@ linea: 319
 >
 > @param f Fallo que se informará.
 
-**Archivo:** [[MotionControl.h]] · línea 319
+**Archivo:** [[MotionControl.h]] · línea 320
 
 ```cpp
 void fail(Fault f)

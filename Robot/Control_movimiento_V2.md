@@ -2,7 +2,9 @@
 
 Implementación del 18 de septiembre de 2026. Firmware común para los 13 Attas,
 con perfil persistente por robot y parámetros separados por rueda/sentido.
-Los valores nuevos son puntos de partida que requieren validación en suelo.
+Validado el 2026-10-15: octágono con lápiz en la flota, cuadrado en V-02. Qué pasa en
+cada maniobra, de dónde sale la precisión y qué parámetros la cambian:
+[Movimiento_y_precision.md](Movimiento_y_precision.md).
 
 ## Mejora de giros — controlador 3
 
@@ -19,8 +21,8 @@ de crearse; use SHOW para confirmar):
 ```text
 SET turnaccel 120
 SET turndecel 120
-SET turnapproach 20
-SET turnzone 20
+SET turnapproach 40
+SET turnzone 5
 ```
 
 Las rampas de giro ya no dependen de `accel/decel`. La referencia se reduce
@@ -53,8 +55,8 @@ STOP explícito cancela sin prometer un resultado de giro completo.
 Para validar, guarde SHOW/VERIFY, active TELEMETRY y pruebe TURN 90 / TURN -90
 por separado, esperando su resultado. Compare orientación real y TURN_RESULT.
 Use el mismo perfil inicial en varios Attas y compruebe también MOVE 100/-100.
-No cambie track para ocultar un OVERSHOOT. Esta versión no garantiza precisión
-física universal y todavía requiere ensayos en los robots.
+No cambie track para ocultar un OVERSHOOT. Resultados en robots (2026-10-15):
+[Movimiento_y_precision.md](Movimiento_y_precision.md).
 
 ## Respaldo y retorno al código anterior
 
@@ -92,8 +94,8 @@ las interrupciones. Cada rueda debe llegar a su distancia; el promedio ya no
 puede ocultar una rueda detenida. El controlador permite PWM cero y el impulso
 de arranque tiene duración limitada. Las escrituras al puente siempre incluyen
 ambas ruedas y apagan primero el pin opuesto. Se reservan ambos servos antes
-del PWM de motores para evitar asignaciones incompatibles. Motores: 1 kHz,
-8 bits, igual a los valores predeterminados del `analogWrite` anterior.
+del PWM de motores para evitar asignaciones incompatibles. Motores: 8 bits;
+la frecuencia es `pwmhz` (20 kHz por defecto, ver más abajo).
 
 STOP cancela la maniobra y el programa, limpia su estado y espera 500 ms. BLE
 atiende STOP en cada vuelta cuando hay mensaje, también durante asentamiento
@@ -316,4 +318,5 @@ STOP, bloqueo de SET durante marcha, continuación del programa tras fallos de
 movimiento, fallos enclavados en diagnóstico y duración de MOTOR.
 Las pruebas de giro añaden movimiento posterior al corte, exceso final, falta
 de reposo, STOP durante SETTLE, wrap temporal y conservación del perfil V2.
-No se ha cargado ni validado físicamente esta versión en los Attas.
+Validación física (2026-10-15): octágono 20 cm × 45° con lápiz en la flota y
+cuadrado en V-02; resumen en [Movimiento_y_precision.md](Movimiento_y_precision.md).

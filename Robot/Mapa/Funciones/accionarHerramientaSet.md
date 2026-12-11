@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: CodigoESP32.ino
-linea: 1077
+linea: 1094
 ---
 # accionarHerramientaSet
 
@@ -12,7 +12,7 @@ linea: 1077
 > ya está en la posición pedida no la vuelve a mover. Tras moverse actualiza esa global,
 > que arranca en 0 porque la posición inicial es desconocida.
 
-**Archivo:** [[CodigoESP32.ino]] · línea 1077
+**Archivo:** [[CodigoESP32.ino]] · línea 1094
 
 ```cpp
 void accionarHerramientaSet()

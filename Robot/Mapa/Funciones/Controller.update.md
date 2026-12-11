@@ -1,7 +1,7 @@
 ---
 tags: [metodo]
 archivo: MotionControl.h
-linea: 419
+linea: 420
 ---
 # Controller.update
 
@@ -25,7 +25,7 @@ linea: 419
 >
 > @return true si en esta llamada cambió algo (hay que aplicar right.pwm y left.pwm).
 
-**Archivo:** [[MotionControl.h]] · línea 419
+**Archivo:** [[MotionControl.h]] · línea 420
 
 ```cpp
 bool update(uint32_t now, uint32_t r, uint32_t l, const MotionConfig& c)
