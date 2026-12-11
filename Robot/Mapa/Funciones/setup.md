@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: CodigoESP32.ino
-linea: 347
+linea: 364
 ---
 # setup
 
@@ -24,7 +24,7 @@ linea: 347
 >    anunciarse para que la tablet pueda conectarse.
 > 7. Guarda en tiempoDeEncendidoDeLed el instante inicial del parpadeo del LED.
 
-**Archivo:** [[CodigoESP32.ino]] · línea 347
+**Archivo:** [[CodigoESP32.ino]] · línea 364
 
 ```cpp
 void setup()

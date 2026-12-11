@@ -5,7 +5,8 @@ tags: [guia]
 
 Nota de entrada para quien tenga que calibrar un Atta o tocar el firmware sin haber estado
 cuando se hizo. Une las guías que ya existen con el mapa generado desde el código
-([[Índice]] del Mapa). Para el detalle de cada valor: [[Guia_parametros_SET]]. Para el
+([[Índice]] del Mapa). Para entender el movimiento y qué valores cambian la precisión:
+[[Movimiento_y_precision]]. Para el detalle de cada valor: [[Guia_parametros_SET]]. Para el
 controlador y sus decisiones: [[Control_movimiento_V2]].
 
 ## Idea general
@@ -55,8 +56,8 @@ anteriores.
 | 3 | Arranque de cada motor | `MOTOR R F <pwm> 1000` subiendo el PWM de 5 en 5 hasta que la rueda se mueve, en el suelo. Repetir con `R R`, `L F`, `L R`. | [[SET rfstart]], [[SET rrstart]], [[SET lfstart]], [[SET lrstart]] |
 | 4 | Servo del lápiz | `TEST <ángulo>` hasta que el lápiz apoye sin forzar (abajo) y quede libre (arriba). También el sketch [[CalibracionServoHerramienta.ino]]. | [[SET active]], [[SET inactive]], [[SET neutral]] |
 | 5 | Servo de la herramienta (garra/grúa) | Ajustar hasta que en reposo no se mueva solo. | [[SET stop]], [[SET forward]], [[SET reverse]] |
-| 6 | Rectas | `MOVE 300` y medir con regla. Si una recta se curva, la proporción rppr/lppr está mal (paso 7). | — |
-| 7 | Giros y rectas finos | Prueba del cuadrado en los dos sentidos ([[Calibracion_cuadrado]]); la calculadora `tools/calibrar_cuadrado.cpp` devuelve tres líneas `SET`. | [[SET rppr]], [[SET lppr]], [[SET track]] |
+| 6 | Giros (`track`) | Octágono con lápiz: `Ciclo 8 { Avanzar 20 ; Girar 45 }`. Cada 1,37 cm que le falta para cerrar, subir `track` 1 mm; si se pasa, bajarlo. Empezar en 120; 2–4 rondas. No usar el `track` medido con regla (±5 mm). | [[SET track]] |
+| 7 | Rectas y PPR | `Avanzar 40 ; Girar 180 ; Avanzar 40` debe volver por la misma línea. Si no, o si el octágono no repite, **recontar el PPR antes de culpar al hardware**. Si las rectas se curvan: cuadrado en los dos sentidos ([[Calibracion_cuadrado]]); `tools/calibrar_cuadrado.cpp` devuelve tres líneas `SET`. Un cambio de PPR cambia los giros: revisar el octágono después. | [[SET rppr]], [[SET lppr]], [[SET track]] |
 | 8 | Comprobar | `VERIFY`, reiniciar, `SHOW` (que persista) y un octágono o cuadrado con lápiz. Guardar el `SHOW` final. | — |
 
 No tocar para "arreglar" síntomas: `tolerance`, `filterms`, `stallms`, `startms` (seguridad),

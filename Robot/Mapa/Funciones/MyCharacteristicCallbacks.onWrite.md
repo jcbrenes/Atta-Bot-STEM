@@ -1,7 +1,7 @@
 ---
 tags: [metodo]
 archivo: CodigoESP32.ino
-linea: 196
+linea: 213
 ---
 # MyCharacteristicCallbacks.onWrite
 
@@ -15,7 +15,7 @@ linea: 196
 >
 > @param pCharacteristic Característica BLE que recibió la escritura.
 
-**Archivo:** [[CodigoESP32.ino]] · línea 196
+**Archivo:** [[CodigoESP32.ino]] · línea 213
 
 ```cpp
 void onWrite(BLECharacteristic *pCharacteristic)

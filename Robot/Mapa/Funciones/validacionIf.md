@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: CodigoESP32.ino
-linea: 859
+linea: 876
 ---
 # validacionIf
 
@@ -14,7 +14,7 @@ linea: 859
 > @param condicionSensorIzquierdo true si el tracker izquierdo cumple la condición pedida.
 > @param condicionSensorDerecho true si el tracker derecho cumple la condición pedida.
 
-**Archivo:** [[CodigoESP32.ino]] · línea 859
+**Archivo:** [[CodigoESP32.ino]] · línea 876
 
 ```cpp
 void validacionIf(bool condicionSensorIzquierdo, bool condicionSensorDerecho)

@@ -10,6 +10,9 @@
 
 - **Empezar aquí:** [Calibración paso a paso](Calibracion_paso_a_paso.md): qué se calibra, en
   qué orden y con qué comando, y qué tocar al modificar el firmware.
+- **Movimiento y precisión:** [Movimiento_y_precision.md](Movimiento_y_precision.md): qué pasa
+  en cada maniobra, de dónde sale la precisión, qué parámetros la cambian y cuáles no, con lo
+  medido en la flota.
 - **Mapa del firmware (Obsidian):** abrir la carpeta `Robot/` como vault en Obsidian. `Mapa/`
   tiene una nota por función, estado, instrucción BLE, comando serie, mensaje y campo `SET`,
   enlazadas entre sí; la vista de grafo muestra el sistema entero. Se genera desde el código,

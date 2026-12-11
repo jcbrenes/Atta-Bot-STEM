@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: CodigoESP32.ino
-linea: 478
+linea: 495
 ---
 # loop
 
@@ -26,7 +26,7 @@ linea: 478
 > Al salir del switch emite telemetría, limpia el flanco de recepción, apaga el pulso de
 > recibeProgra tras su duración y actualiza el color del LED RGB.
 
-**Archivo:** [[CodigoESP32.ino]] · línea 478
+**Archivo:** [[CodigoESP32.ino]] · línea 495
 
 ```cpp
 void loop()

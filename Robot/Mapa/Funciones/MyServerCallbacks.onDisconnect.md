@@ -1,7 +1,7 @@
 ---
 tags: [metodo]
 archivo: CodigoESP32.ino
-linea: 170
+linea: 187
 ---
 # MyServerCallbacks.onDisconnect
 
@@ -13,7 +13,7 @@ linea: 170
 >
 > @param pServer Servidor BLE que emite el evento.
 
-**Archivo:** [[CodigoESP32.ino]] · línea 170
+**Archivo:** [[CodigoESP32.ino]] · línea 187
 
 ```cpp
 void onDisconnect(BLEServer* pServer)

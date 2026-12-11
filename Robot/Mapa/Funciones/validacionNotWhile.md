@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: CodigoESP32.ino
-linea: 979
+linea: 996
 ---
 # validacionNotWhile
 
@@ -13,7 +13,7 @@ linea: 979
 > @param condicionSensorIzquierdo true si el tracker izquierdo cumple la condición pedida.
 > @param condicionSensorDerecho true si el tracker derecho cumple la condición pedida.
 
-**Archivo:** [[CodigoESP32.ino]] · línea 979
+**Archivo:** [[CodigoESP32.ino]] · línea 996
 
 ```cpp
 void validacionNotWhile(bool condicionSensorIzquierdo, bool condicionSensorDerecho)

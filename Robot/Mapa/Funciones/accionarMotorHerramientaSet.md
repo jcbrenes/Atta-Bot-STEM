@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: CodigoESP32.ino
-linea: 1061
+linea: 1078
 ---
 # accionarMotorHerramientaSet
 
@@ -10,7 +10,7 @@ linea: 1061
 > Usa las globales velocidad y tiempoDeAccion, que fija accionarHerramientaSet(). Tras el
 > movimiento devuelve el servo a velocidadNeutra y espera 100 ms para que se detenga.
 
-**Archivo:** [[CodigoESP32.ino]] · línea 1061
+**Archivo:** [[CodigoESP32.ino]] · línea 1078
 
 ```cpp
 void accionarMotorHerramientaSet()

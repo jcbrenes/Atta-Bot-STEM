@@ -1,7 +1,7 @@
 ---
 tags: [metodo]
 archivo: CodigoESP32.ino
-linea: 157
+linea: 174
 ---
 # MyServerCallbacks.onConnect
 
@@ -12,7 +12,7 @@ linea: 157
 >
 > @param pServer Servidor BLE que emite el evento (no se usa).
 
-**Archivo:** [[CodigoESP32.ino]] · línea 157
+**Archivo:** [[CodigoESP32.ino]] · línea 174
 
 ```cpp
 void onConnect(BLEServer* pServer)

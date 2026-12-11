@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: MotionControl.h
-linea: 209
+linea: 210
 ---
 # migrateGains
 
@@ -16,7 +16,7 @@ linea: 209
 > @param ki Ganancia integral anterior.
 > @param kd Ganancia derivativa anterior.
 
-**Archivo:** [[MotionControl.h]] · línea 209
+**Archivo:** [[MotionControl.h]] · línea 210
 
 ```cpp
 inline void migrateGains(WheelConfig& w, float kp, float ki, float kd)

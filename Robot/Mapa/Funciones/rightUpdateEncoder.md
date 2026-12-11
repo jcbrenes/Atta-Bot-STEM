@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: CodigoESP32.ino
-linea: 311
+linea: 328
 ---
 # rightUpdateEncoder
 
@@ -10,7 +10,7 @@ linea: 311
 > Corre en contexto de interrupción, por eso protege el contador con encoderMux. El
 > controlador de movimiento lo lee de forma coherente con readEncoderCounts().
 
-**Archivo:** [[CodigoESP32.ino]] · línea 311
+**Archivo:** [[CodigoESP32.ino]] · línea 328
 
 ```cpp
 void ARDUINO_ISR_ATTR rightUpdateEncoder()

@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: CodigoESP32.ino
-linea: 917
+linea: 934
 ---
 # bifurcacionIF
 
@@ -12,7 +12,7 @@ linea: 917
 > condición del ELSE. En IFFIN limpia la marca de la rama y baja el anidamiento. Se apoya
 > en las banderas globales que luego consume LEE_MEMORIA.
 
-**Archivo:** [[CodigoESP32.ino]] · línea 917
+**Archivo:** [[CodigoESP32.ino]] · línea 934
 
 ```cpp
 void bifurcacionIF()

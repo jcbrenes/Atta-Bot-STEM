@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: CodigoESP32.ino
-linea: 1334
+linea: 1351
 ---
 # ConfigurarEstadoLedRgb
 
@@ -20,7 +20,7 @@ linea: 1334
 > @param recibeProgra Pulso activo mientras se recibe/recién se recibió un programa.
 > @param flagParar true si se pidió un paro de emergencia.
 
-**Archivo:** [[CodigoESP32.ino]] · línea 1334
+**Archivo:** [[CodigoESP32.ino]] · línea 1351
 
 ```cpp
 void ConfigurarEstadoLedRgb(int flagBateriaBaja, bool flagBluetooth, bool flagEjecucion, bool flagObstaculo, bool recibeProgra, bool flagParar)

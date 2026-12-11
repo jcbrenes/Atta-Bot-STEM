@@ -1,3 +1,20 @@
+//***************************************************************************************
+// Firmware del Atta-Bot STEM. Recibe por Bluetooth el programa que arma la app (AV, RE, GD,
+// GI, ciclos, obstáculos, herramienta, if/while), lo guarda en lista_instrucciones (máx. 100)
+// y lo ejecuta con la máquina de estados de loop(), una instrucción a la vez.
+//
+// Archivos del sketch:
+// - CodigoESP32.ino: pines, BLE, máquina de estados, sensores, LED y servos.
+// - MotionControl.h: controlador de rectas y giros, sin Arduino (se prueba en PC).
+// - MotionRuntime.h: encoders, PWM de motores, fallos, telemetría y consola Serial (DEV).
+// - RobotConfig.h: perfil de cada robot en NVS (PPR, track, ganancias, servos, nombre).
+//
+// El movimiento es solo odometría: dos encoders, sin IMU ni referencia externa, y cada
+// instrucción empieza de un origen nuevo, así que el error de un dibujo se acumula. La
+// precisión la fijan el PPR de cada rueda y el track de cada robot, guardados en NVS con SET.
+// Qué pasa en cada maniobra, qué parámetros importan y cómo se calibra:
+// Robot/Movimiento_y_precision.md.
+//***************************************************************************************
 #include <ESP32Servo.h> //3.0.2
 #include <BLEDevice.h>
 #include <BLEServer.h>

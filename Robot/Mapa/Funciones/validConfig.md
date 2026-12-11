@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: MotionControl.h
-linea: 188
+linea: 189
 ---
 # validConfig
 
@@ -15,7 +15,7 @@ linea: 188
 >
 > @return true si se puede usar y guardar.
 
-**Archivo:** [[MotionControl.h]] · línea 188
+**Archivo:** [[MotionControl.h]] · línea 189
 
 ```cpp
 inline bool validConfig(const MotionConfig& c)

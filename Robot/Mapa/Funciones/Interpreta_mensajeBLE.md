@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: CodigoESP32.ino
-linea: 1143
+linea: 1160
 ---
 # Interpreta_mensajeBLE
 
@@ -18,7 +18,7 @@ linea: 1143
 >
 > @param mensaje Mensaje completo, de hasta 500 caracteres (onWrite descarta los más largos).
 
-**Archivo:** [[CodigoESP32.ino]] · línea 1143
+**Archivo:** [[CodigoESP32.ino]] · línea 1160
 
 ```cpp
 void Interpreta_mensajeBLE (string mensaje)

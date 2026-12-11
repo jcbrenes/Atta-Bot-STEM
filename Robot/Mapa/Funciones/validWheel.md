@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: MotionControl.h
-linea: 168
+linea: 169
 ---
 # validWheel
 
@@ -15,7 +15,7 @@ linea: 168
 >
 > @return true si todos los campos están en rango.
 
-**Archivo:** [[MotionControl.h]] · línea 168
+**Archivo:** [[MotionControl.h]] · línea 169
 
 ```cpp
 inline bool validWheel(const WheelConfig& w, float maxPWM)

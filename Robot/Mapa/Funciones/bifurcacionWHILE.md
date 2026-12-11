@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: CodigoESP32.ino
-linea: 998
+linea: 1015
 ---
 # bifurcacionWHILE
 
@@ -12,7 +12,7 @@ linea: 998
 > valor_instruccion entre "mientras" y "mientras no" y las combinaciones de trackers, y
 > llama a validacionWhile() o validacionNotWhile().
 
-**Archivo:** [[CodigoESP32.ino]] · línea 998
+**Archivo:** [[CodigoESP32.ino]] · línea 1015
 
 ```cpp
 void bifurcacionWHILE()

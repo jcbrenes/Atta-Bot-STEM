@@ -1,7 +1,7 @@
 ---
 tags: [funcion]
 archivo: CodigoESP32.ino
-linea: 840
+linea: 857
 ---
 # verSernsores
 
@@ -10,7 +10,7 @@ linea: 840
 > Es una ayuda de depuración usada por los estados IF y WHILE antes de evaluar una rama;
 > no lee los pines, solo muestra los valores globales ya capturados en loop().
 
-**Archivo:** [[CodigoESP32.ino]] · línea 840
+**Archivo:** [[CodigoESP32.ino]] · línea 857
 
 ```cpp
 void verSernsores()
