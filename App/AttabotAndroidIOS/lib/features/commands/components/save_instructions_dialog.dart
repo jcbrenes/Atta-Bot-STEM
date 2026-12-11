@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:proyecto_tec/features/commands/services/command_service.dart';
 import 'package:proyecto_tec/features/file-management/services/file_management_service.dart';
+import 'package:proyecto_tec/shared/components/ui/images/atta_face.dart';
+import 'package:proyecto_tec/shared/components/ui/dialogs/atta_success_dialog.dart';
 import 'package:proyecto_tec/shared/styles/colors.dart';
 
 class SaveInstructionsDialog {
@@ -130,26 +132,10 @@ class SaveInstructionsDialog {
 
     Future<void> openSaveSuccessDialog(String fileName) async {
       if (!context.mounted) return;
-      await showDialog(
-        context: context,
+      await showAttaSuccessDialog(
+        context,
         useRootNavigator: useRootNavigator,
-        builder: (ctx) => AlertDialog(
-          title: const Text('Guardar Instrucciones', style: titleTextStyle),
-          backgroundColor: neutralDarkBlueAD,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24.0),
-            side: const BorderSide(color: neutralWhite, width: 4.0),
-          ),
-          content: SingleChildScrollView(
-            child: Text('El archivo “$fileName” ha sido guardado exitosamente.', style: contentTextStyle),
-          ),
-          actions: [
-            TextButton(
-              child: const Text('Continuar', style: contentTextStyle),
-              onPressed: () => Navigator.of(ctx).pop(),
-            ),
-          ],
-        ),
+        message: 'El archivo “$fileName.dat” ha sido guardado exitosamente.',
       );
     }
 
@@ -308,12 +294,7 @@ class SaveInstructionsDialog {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset(
-                  'assets/surprised face.png',
-                  width: 96,
-                  height: 96,
-                  fit: BoxFit.contain,
-                ),
+                const AttaFace(size: 96),
                 const SizedBox(height: 16),
                 const Text(
                   'Las instrucciones no han sido guardadas,\n¿desea borrarlas?',

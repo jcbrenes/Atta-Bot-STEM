@@ -43,6 +43,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const ValueKey('insert-wait-1')));
     await tester.pump();
+    expect(
+      find.ancestor(
+        of: find.text('2. Esperar 5 segundos'),
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Material && widget.color == const Color(0xFFF6A8CE),
+        ),
+      ),
+      findsOneWidget,
+    );
+    final removeWait = find.byWidgetPredicate(
+      (widget) => widget is IconButton && widget.tooltip == 'Quitar espera',
+    );
+    expect(
+        tester.widget<IconButton>(removeWait).color, const Color(0xFFB16899));
     expect(service.commandHistory, hasLength(2));
     await tester.tap(find.text('Aplicar y reiniciar'));
     await tester.pumpAndSettle();

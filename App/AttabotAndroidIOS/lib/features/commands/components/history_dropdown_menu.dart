@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:proyecto_tec/features/commands/models/command.dart';
 import 'package:proyecto_tec/features/file-management/services/file_management_service.dart';
 import 'package:proyecto_tec/features/commands/services/command_service.dart';
+import 'package:proyecto_tec/shared/components/ui/dialogs/atta_success_dialog.dart';
 import 'package:proyecto_tec/shared/styles/colors.dart';
 import 'package:proyecto_tec/features/bot-control/dialogs/help_dialog.dart';
 import 'package:proyecto_tec/features/bot-control/dialogs/help_dialog_for_simplified.dart';
@@ -223,27 +224,12 @@ class _InstructionHistoryDropdownState
   }
 
   Future<void> openSaveSuccessDialog(String fileName) async {
+    if (!mounted) return;
     final bool isLandscape = MediaQuery.of(context).orientation == Orientation.landscape;
-    await showDialog(
-      context: context,
+    await showAttaSuccessDialog(
+      context,
       useRootNavigator: !isLandscape,
-      builder: (context) => AlertDialog(
-        title: Text('Guardar Instrucciones', style: titleTextStyle),
-        backgroundColor: neutralDarkBlueAD,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24.0),
-          side: const BorderSide(color: neutralWhite, width: 4.0),
-        ),
-        content: Text('El archivo “$fileName” ha sido guardado exitosamente.', style: contentTextStyle),
-        actions: [
-          TextButton(
-            child: Text('Continuar', style: contentTextStyle),
-            onPressed: () {
-              Navigator.of(context).pop();
-            },
-          )
-        ],
-      ),
+      message: 'El archivo “$fileName.dat” ha sido guardado exitosamente.',
     );
   }
 

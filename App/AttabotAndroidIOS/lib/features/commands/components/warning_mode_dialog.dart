@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:proyecto_tec/shared/components/ui/images/atta_face.dart';
 import 'package:proyecto_tec/shared/styles/colors.dart';
 
 class WarningModeDialog {
@@ -23,12 +24,7 @@ class WarningModeDialog {
               mainAxisSize: MainAxisSize.min,
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Image.asset(
-                  'assets/surprised face.png',
-                  width: 96,
-                  height: 96,
-                  fit: BoxFit.contain,
-                ),
+                const AttaFace(size: 96),
                 const SizedBox(height: 16),
                 const Text(
                   'Al cambiar los parámetros o el modo,\nse borrarán las instrucciones\nsi aún no las ha guardado.\n¿Desea continuar?',

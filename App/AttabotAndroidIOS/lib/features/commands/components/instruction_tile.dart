@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:proyecto_tec/features/commands/enums/command_types.dart';
+import 'package:proyecto_tec/features/commands/models/command.dart';
+import 'package:proyecto_tec/features/commands/styles/instruction_colors.dart';
 import 'package:proyecto_tec/shared/styles/colors.dart';
 
 class InstructionTile extends StatelessWidget {
-  final Color color;
-  final String title;
+  final Command command;
   final Widget? trailing;
   final VoidCallback? onTap;
   final double tilePadding;
@@ -11,8 +13,7 @@ class InstructionTile extends StatelessWidget {
 
   const InstructionTile({
     super.key,
-    required this.color,
-    required this.title,
+    required this.command,
     this.trailing,
     this.onTap,
     required this.tilePadding,
@@ -28,29 +29,27 @@ class InstructionTile extends StatelessWidget {
         fontSize: 13,
       );
 
-  // Determina el ícono según el texto de la instrucción
-  String getIconPath() {
-    final lower = title.toLowerCase();
-
-    if (lower.contains('detención') || lower.contains('detección')) {
-      return 'assets/button_icons/obstacle_detection.png';
-    } else if (lower.contains('avanzar')) {
-      return 'assets/button_icons/forward_arrow.png';
-    } else if (lower.contains('retroceder')) {
-      return 'assets/button_icons/backward_arrow.png';
-    } else if (lower.contains('girar')) {
-      return 'assets/button_icons/rotate_right.png';
-    } else if (lower.contains('ciclo abierto')) {
-      return 'assets/button_icons/cycle.png';
-    } else if (lower.contains('ciclo cerrado')) {
-      return 'assets/button_icons/cycle.png';
-    } else if (lower.contains('lápiz activado')) {
-      return 'assets/button_icons/pencil.png';
-    } else if (lower.contains('lápiz desactivado')) {
-      return 'assets/button_icons/pencil.png';
-    }
-    // Ícono por defecto
-    return 'assets/button_icons/default.png';
+  Widget _instructionIcon() {
+    final asset = switch (command.action) {
+      CommandType.activateObjectDetection ||
+      CommandType.deactivateObjectDetection =>
+        'obstacle_detection.png',
+      CommandType.moveForward => 'forward_arrow.png',
+      CommandType.moveBackward => 'backward_arrow.png',
+      CommandType.rotateLeft || CommandType.rotateRight => 'rotate_right.png',
+      CommandType.initCycle || CommandType.endCycle => 'cycle.png',
+      CommandType.activateTool || CommandType.deactivateTool => 'pencil.png',
+      _ => null,
+    };
+    return asset == null
+        ? Icon(
+            command.action == CommandType.wait
+                ? Icons.timer_outlined
+                : Icons.article_outlined,
+            size: 20,
+            color: neutralDarkBlue,
+          )
+        : Image.asset('assets/button_icons/$asset', width: 20, height: 20);
   }
 
   @override
@@ -83,7 +82,7 @@ class InstructionTile extends StatelessWidget {
               ],
             ),
             child: Material(
-              color: color,
+              color: instructionColorsFor(command.action).background,
               borderRadius: tileRadius,
               clipBehavior: Clip.antiAlias,
               child: ListTile(
@@ -92,15 +91,11 @@ class InstructionTile extends StatelessWidget {
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
                 title: Row(
                   children: [
-                    Image.asset(
-                      getIconPath(),
-                      width: 20,
-                      height: 20,
-                    ),
+                    _instructionIcon(),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        title,
+                        command.toUiString(),
                         style: titleTextStyle,
                         overflow: TextOverflow.ellipsis,
                         maxLines: 1,

@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -48,6 +49,32 @@ Future<void> _startLongMovement(WidgetTester tester) async {
   await tester.pump(const Duration(milliseconds: 200));
 }
 
+Future<void> _checkPng(
+  Uint8List png,
+  void Function(Size size, int Function(int x, int y) pixel) check,
+) async {
+  final codec = await ui.instantiateImageCodec(png);
+  try {
+    final image = (await codec.getNextFrame()).image;
+    try {
+      final pixels = (await image.toByteData())!;
+      int pixel(int x, int y) {
+        final offset = (y * image.width + x) * 4;
+        return (pixels.getUint8(offset + 3) << 24) |
+            (pixels.getUint8(offset) << 16) |
+            (pixels.getUint8(offset + 1) << 8) |
+            pixels.getUint8(offset + 2);
+      }
+
+      check(Size(image.width.toDouble(), image.height.toDouble()), pixel);
+    } finally {
+      image.dispose();
+    }
+  } finally {
+    codec.dispose();
+  }
+}
+
 void main() {
   Future<void> elapse(WidgetTester tester, int milliseconds) async {
     for (var elapsed = 0; elapsed < milliseconds; elapsed += 50) {
@@ -55,7 +82,8 @@ void main() {
     }
   }
 
-  testWidgets('PNG contains both legs of a completed route outside the view',
+  testWidgets(
+      'PNG covers the full route and can include the matching tiled background',
       (tester) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = const Size(400, 800);
@@ -82,30 +110,47 @@ void main() {
 
     await tester.runAsync(() async {
       final png = await route!.toPng();
-      final codec = await ui.instantiateImageCodec(png);
-      try {
-        final image = (await codec.getNextFrame()).image;
-        try {
-          // The 180 × 180 viewport cannot fit either leg at the original scale.
-          expect(image.width, closeTo(360, 1));
-          expect(image.height, closeTo(504, 1));
-          final pixels = (await image.toByteData())!;
-          int pixel(int x, int y) {
-            final offset = (y * image.width + x) * 4;
-            return 0xFF000000 |
-                (pixels.getUint8(offset) << 16) |
-                (pixels.getUint8(offset + 1) << 8) |
-                pixels.getUint8(offset + 2);
-          }
+      await _checkPng(png, (size, pixel) {
+        // The 180 × 180 viewport cannot fit either leg at the original scale.
+        expect(size.width, closeTo(360, 1));
+        expect(size.height, closeTo(504, 1));
+        expect(pixel(36, size.height.round() - 36), primaryBlue.toARGB32());
+        expect(pixel(size.width ~/ 2, 36), secondaryPurple.toARGB32());
+        expect(pixel(size.width.round() - 36, 36), secondaryPurple.toARGB32());
+        expect(pixel(8, 8), Colors.white.toARGB32());
+      });
 
-          expect(pixel(36, image.height - 36), primaryBlue.toARGB32());
-          expect(pixel(image.width ~/ 2, 36), secondaryPurple.toARGB32());
-          expect(pixel(image.width - 36, 36), secondaryPurple.toARGB32());
+      final recorder = ui.PictureRecorder();
+      ui.Canvas(recorder)
+        ..drawColor(Colors.blue, ui.BlendMode.src)
+        ..drawRect(
+            const Rect.fromLTWH(0, 0, 2, 2), ui.Paint()..color = Colors.red);
+      final picture = recorder.endRecording();
+      try {
+        final tile = await picture.toImage(4, 4);
+        try {
+          final pngWithBackground = await route!.toPng(
+            background: (image: tile, viewportSize: const Size(72, 90)),
+          );
+          await _checkPng(pngWithBackground, (size, pixel) {
+            // The colored quadrant repeats every 72 px on both axes. Its
+            // placement is anchored to the robot's starting position.
+            final tintedRed = Color.alphaBlend(
+                Colors.red.withValues(alpha: 0.3), Colors.white);
+            final tintedBlue = Color.alphaBlend(
+                Colors.blue.withValues(alpha: 0.3), Colors.white);
+            expect(pixel(12, 12), tintedRed.toARGB32());
+            expect(pixel(48, 12), tintedBlue.toARGB32());
+            expect(pixel(12, 48), tintedBlue.toARGB32());
+            expect(pixel(84, 84), tintedRed.toARGB32());
+            expect(pixel(300, 444), tintedRed.toARGB32());
+            expect(pixel(size.width ~/ 2, 36), secondaryPurple.toARGB32());
+          });
         } finally {
-          image.dispose();
+          tile.dispose();
         }
       } finally {
-        codec.dispose();
+        picture.dispose();
       }
     });
   });

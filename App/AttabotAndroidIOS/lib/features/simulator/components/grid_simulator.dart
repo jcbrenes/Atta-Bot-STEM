@@ -37,6 +37,7 @@ class SimulationArea extends StatefulWidget {
   final String? botImagePath;
   final bool paused;
   final ui.Image? backgroundImage;
+  final Key? gridPaintKey;
 
   const SimulationArea({
     super.key,
@@ -53,6 +54,7 @@ class SimulationArea extends StatefulWidget {
     this.useImage = false,
     this.botImagePath,
     this.backgroundImage,
+    this.gridPaintKey,
   });
 
   @override
@@ -612,6 +614,7 @@ class _SimulationAreaState extends State<SimulationArea> {
                             child: Stack(
                               children: [
                                 CustomPaint(
+                                  key: widget.gridPaintKey,
                                   size: size,
                                   painter: GridBackgroundPainter(
                                     cellSize: _gridCellSize,
@@ -759,6 +762,7 @@ class GridBackgroundPainter extends CustomPainter {
   final Color lineColor;
   final Color backgroundColor;
   final ui.Image? backgroundImage;
+  final Size? backgroundViewportSize;
 
   GridBackgroundPainter({
     required this.cellSize,
@@ -766,6 +770,7 @@ class GridBackgroundPainter extends CustomPainter {
     required this.lineColor,
     required this.backgroundColor,
     this.backgroundImage,
+    this.backgroundViewportSize,
   });
 
   @override
@@ -774,8 +779,12 @@ class GridBackgroundPainter extends CustomPainter {
     canvas.drawRect(Offset.zero & size, backgroundPaint);
 
     final image = backgroundImage;
-    if (image != null && !size.isEmpty) {
-      final scale = min(size.width / image.width, size.height / image.height);
+    final viewport = backgroundViewportSize ?? size;
+    if (image != null && !size.isEmpty && !viewport.isEmpty) {
+      // The export can have different bounds from the viewport, but each tile
+      // must still occupy the same amount of world space.
+      final scale =
+          min(viewport.width / image.width, viewport.height / image.height);
       final tileWidth = image.width * scale;
       final tileHeight = image.height * scale;
       // Center the starting tile and keep the repeating pattern in world space.
@@ -825,7 +834,8 @@ class GridBackgroundPainter extends CustomPainter {
         oldDelegate.cellSize != cellSize ||
         oldDelegate.lineColor != lineColor ||
         oldDelegate.backgroundColor != backgroundColor ||
-        oldDelegate.backgroundImage != backgroundImage;
+        oldDelegate.backgroundImage != backgroundImage ||
+        oldDelegate.backgroundViewportSize != backgroundViewportSize;
   }
 }
 
@@ -839,7 +849,9 @@ class CompletedSimulatorRoute {
   CompletedSimulatorRoute._(List<_TrailSegment> segments, this._cellSize)
       : _segments = List.unmodifiable(segments);
 
-  Future<Uint8List> toPng() async {
+  Future<Uint8List> toPng({
+    ({ui.Image image, Size viewportSize})? background,
+  }) async {
     var bounds = Rect.fromPoints(_segments.first.start, _segments.first.end);
     for (final segment in _segments.skip(1)) {
       bounds =
@@ -855,36 +867,46 @@ class CompletedSimulatorRoute {
     final height = min(_maxImageSide, (paddedBounds.height * scale).ceil());
     final size = Size(width / scale, height / scale);
 
-    final recorder = ui.PictureRecorder();
-    final canvas = Canvas(recorder)..scale(scale);
-    GridBackgroundPainter(
-      cellSize: _cellSize,
-      offset: -bounds.center,
-      lineColor: _SimulationAreaState._gridLineColor,
-      backgroundColor: Colors.white,
-    ).paint(canvas, size);
-    _PenTrailPainter(
-      segments: _segments,
-      segmentCount: _segments.length,
-      cycleBoundaryMarkers: const [],
-      cycleBoundaryMarkerCount: 0,
-      markers: const [],
-      markerCount: 0,
-      worldPosition: bounds.center,
-    ).paint(canvas, size);
-
-    final picture = recorder.endRecording();
+    // Keep the image alive if the user replaces it while the PNG renders.
+    final backgroundImage = background?.image.clone();
     try {
-      final image = await picture.toImage(width, height);
+      final recorder = ui.PictureRecorder();
+      final canvas = Canvas(recorder)..scale(scale);
+      GridBackgroundPainter(
+        cellSize: _cellSize,
+        offset: -bounds.center,
+        lineColor: _SimulationAreaState._gridLineColor,
+        backgroundColor: Colors.white,
+        backgroundImage: backgroundImage,
+        backgroundViewportSize: background?.viewportSize,
+      ).paint(canvas, size);
+      _PenTrailPainter(
+        segments: _segments,
+        segmentCount: _segments.length,
+        cycleBoundaryMarkers: const [],
+        cycleBoundaryMarkerCount: 0,
+        markers: const [],
+        markerCount: 0,
+        worldPosition: bounds.center,
+      ).paint(canvas, size);
+
+      final picture = recorder.endRecording();
       try {
-        final data = await image.toByteData(format: ui.ImageByteFormat.png);
-        if (data == null) throw StateError('Could not encode the route as PNG');
-        return Uint8List.sublistView(data);
+        final image = await picture.toImage(width, height);
+        try {
+          final data = await image.toByteData(format: ui.ImageByteFormat.png);
+          if (data == null) {
+            throw StateError('Could not encode the route as PNG');
+          }
+          return Uint8List.sublistView(data);
+        } finally {
+          image.dispose();
+        }
       } finally {
-        image.dispose();
+        picture.dispose();
       }
     } finally {
-      picture.dispose();
+      backgroundImage?.dispose();
     }
   }
 }

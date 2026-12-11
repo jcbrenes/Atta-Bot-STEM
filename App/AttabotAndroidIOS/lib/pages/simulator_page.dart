@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:proyecto_tec/pages/bot_control_page.dart';
 import 'package:proyecto_tec/features/simulator/dialogs/simulator_actions_dialog.dart';
+import 'package:proyecto_tec/features/simulator/dialogs/simulator_export_preview.dart';
 import 'package:proyecto_tec/features/commands/services/command_service.dart';
 import 'package:proyecto_tec/features/commands/models/command.dart';
 import 'package:proyecto_tec/features/commands/enums/command_types.dart';
@@ -40,6 +41,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
   int restartSignal = 0;
   CompletedSimulatorRoute? _completedRoute;
   bool _exportingRoute = false;
+  final _gridPaintKey = GlobalKey();
   SimulatorBackground? _standaloneBackground;
   SimulatorBackground get _background =>
       widget.background ?? (_standaloneBackground ??= SimulatorBackground());
@@ -215,8 +217,16 @@ class _SimulatorPageState extends State<SimulatorPage> {
     if (route == null || _exportingRoute) return;
     setState(() => _exportingRoute = true);
     try {
-      final png = await route.toPng();
+      final image = _background.visible ? _background.image : null;
+      final viewportSize = _gridPaintKey.currentContext?.size;
+      final png = await route.toPng(
+        background: image != null && viewportSize != null
+            ? (image: image, viewportSize: viewportSize)
+            : null,
+      );
       if (!mounted) return;
+      final shouldSave = await showSimulatorExportPreview(context, png);
+      if (!mounted || !shouldSave) return;
       final savedPath = await FileSaver.instance.saveAs(
         name: 'recorrido_atta_bot',
         bytes: png,
@@ -613,6 +623,7 @@ class _SimulatorPageState extends State<SimulatorPage> {
                               height: double.infinity,
                               useImage: true,
                               botImagePath: 'assets/atta_bot.svg',
+                              gridPaintKey: _gridPaintKey,
                               backgroundImage: _background.visible
                                   ? _background.image
                                   : null,

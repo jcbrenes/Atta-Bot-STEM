@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:proyecto_tec/features/commands/enums/command_types.dart';
 import 'package:proyecto_tec/features/commands/models/command.dart';
 import 'package:proyecto_tec/features/commands/services/command_service.dart';
+import 'package:proyecto_tec/features/commands/styles/instruction_colors.dart';
 import 'package:proyecto_tec/shared/styles/colors.dart';
 
 Future<List<Command>?> showSimulatorActionsDialog(BuildContext context) {
@@ -54,22 +55,34 @@ Future<List<Command>?> showSimulatorActionsDialog(BuildContext context) {
                 );
               }
               final command = commands[commandIndex];
-              return ListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  '${commandIndex + 1}. ${command.toUiString()}',
-                  style: const TextStyle(color: neutralWhite, fontSize: 13),
+              final colors = instructionColorsFor(command.action);
+              return Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: Material(
+                  color: colors.background,
+                  borderRadius: BorderRadius.circular(15),
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 14),
+                    title: Text(
+                      '${commandIndex + 1}. ${command.toUiString()}',
+                      style: const TextStyle(
+                        color: neutralDarkBlue,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    trailing: command.action == CommandType.wait
+                        ? IconButton(
+                            tooltip: 'Quitar espera',
+                            color: colors.deleteIcon,
+                            icon: const Icon(Icons.delete_outline),
+                            onPressed: () => setDialogState(() {
+                              commands.removeAt(commandIndex);
+                            }),
+                          )
+                        : null,
+                  ),
                 ),
-                trailing: command.action == CommandType.wait
-                    ? IconButton(
-                        tooltip: 'Quitar espera',
-                        color: neutralWhite,
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: () => setDialogState(() {
-                          commands.removeAt(commandIndex);
-                        }),
-                      )
-                    : null,
               );
             },
           ),

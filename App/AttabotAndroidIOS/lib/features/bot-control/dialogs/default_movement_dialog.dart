@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:proyecto_tec/shared/styles/colors.dart';
 import 'package:proyecto_tec/shared/components/ui/buttons/default_button_factory.dart';
 import 'package:proyecto_tec/shared/components/ui/buttons/dropdown_button.dart';
+import 'package:proyecto_tec/shared/components/ui/dialogs/atta_success_dialog.dart';
 import 'package:proyecto_tec/features/commands/services/command_service.dart'; // for default cycles
 
 class DefaultMovementDialog extends StatefulWidget {
@@ -32,6 +33,7 @@ class _DefaultMovementDialogState extends State<DefaultMovementDialog> {
   late int? selectedDistance;
   late int? selectedAngle;
   late int? selectedCycle;
+  bool _applyingParameters = false;
 
   List<int> distanceOptions = List.generate(20, (i) => (i + 1) * 5);
   List<int> angleOptions = [45, 90, 180, 270, 360];
@@ -43,6 +45,26 @@ class _DefaultMovementDialogState extends State<DefaultMovementDialog> {
     selectedDistance = widget.initialDistance;
     selectedAngle = widget.initialAngle;
     selectedCycle = widget.initialCycle;
+  }
+
+  Future<void> _applyParameters() async {
+    if (_applyingParameters) return;
+    _applyingParameters = true;
+    final distance = selectedDistance!;
+    final angle = selectedAngle!;
+    final cycle = selectedCycle!;
+    final commands = context.read<CommandService>();
+    widget.onSetDefaults(distance, angle, cycle);
+    if (!commands.cycleActive && cycle > 1) {
+      commands.initCycleSimplified(cycle);
+    }
+
+    await showAttaSuccessDialog(
+      context,
+      useRootNavigator: false,
+      message: 'Se han aplicado los cambios en los parámetros.',
+    );
+    if (mounted) Navigator.of(context).pop(true);
   }
 
   Widget _tinyIconButton({
@@ -327,7 +349,7 @@ class _DefaultMovementDialogState extends State<DefaultMovementDialog> {
                         context,
                         label: 'Aplicar parámetros',
                         style: labelStyle,
-                        onTap: () {
+                        onTap: () async {
                           if (selectedDistance == null ||
                               selectedAngle == null ||
                               selectedCycle == null) {
@@ -370,13 +392,7 @@ class _DefaultMovementDialogState extends State<DefaultMovementDialog> {
                             );
                             return;
                           }
-                          final cmdService = context.read<CommandService>();
-                          widget.onSetDefaults(
-                              selectedDistance!, selectedAngle!, selectedCycle!);
-                          if (!cmdService.cycleActive && selectedCycle! > 1) {
-                            cmdService.initCycleSimplified(selectedCycle!);
-                          }
-                          Navigator.of(context).pop(true);
+                          await _applyParameters();
                         },
                       ),
                       const SizedBox(width: 36),
@@ -614,7 +630,7 @@ class _DefaultMovementDialogState extends State<DefaultMovementDialog> {
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
                   GestureDetector(
-                    onTap: () {
+                    onTap: () async {
                       if (selectedDistance == null ||
                           selectedAngle == null ||
                           selectedCycle == null) {
@@ -659,13 +675,7 @@ class _DefaultMovementDialogState extends State<DefaultMovementDialog> {
                         return;
                       }
 
-                      final cmdService = context.read<CommandService>();
-                      widget.onSetDefaults(
-                          selectedDistance!, selectedAngle!, selectedCycle!);
-                      if (!cmdService.cycleActive && selectedCycle! > 1) {
-                        cmdService.initCycleSimplified(selectedCycle!);
-                      }
-                      Navigator.of(context).pop(true);
+                      await _applyParameters();
                     },
                     child: Text(
                       "Aplicar parámetros",

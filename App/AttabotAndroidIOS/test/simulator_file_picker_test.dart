@@ -81,6 +81,43 @@ Future<void> selectBackground(WidgetTester tester, String option) async {
 void main() {
   tearDown(() => FilePicker.platform = FakeFilePicker(null));
 
+  testWidgets('muestra el PNG antes de guardarlo y permite cancelar',
+      (tester) async {
+    await tester.pumpWidget(buildTestApp(CommandService()..moveForward(18)));
+    for (var i = 0; i < 100; i++) {
+      await tester.pump(const Duration(milliseconds: 50));
+    }
+    final export = find.text('Exportar recorrido');
+    final dialog = find.byType(AlertDialog);
+    await tester.tap(export);
+    // PNG generation runs on the engine, outside the fake widget-test clock.
+    for (var i = 0; i < 100 && dialog.evaluate().isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+      await tester.pump();
+    }
+    await tester.pumpAndSettle();
+
+    expect(find.text('Vista previa del recorrido'), findsOneWidget);
+    expect(find.text('Guardar PNG'), findsOneWidget);
+    final preview = tester.widget<Image>(
+      find.descendant(of: dialog, matching: find.byType(Image)),
+    );
+    expect((preview.image as MemoryImage).bytes.take(8),
+        [137, 80, 78, 71, 13, 10, 26, 10]);
+
+    await tester.tap(find.text('Cancelar'));
+    await tester.pumpAndSettle();
+    expect(dialog, findsNothing);
+    expect(find.text('Recorrido guardado como PNG'), findsNothing);
+    final exportButton = tester.widget<TextButton>(find.ancestor(
+      of: export,
+      matching: find.byWidgetPredicate((widget) => widget is TextButton),
+    ));
+    expect(exportButton.onPressed, isNotNull);
+  });
+
   testWidgets('conserva la imagen y la casilla al cambiar de pestaña',
       (tester) async {
     tester.view.devicePixelRatio = 1;

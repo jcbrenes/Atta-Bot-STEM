@@ -10,6 +10,8 @@ import 'package:proyecto_tec/features/commands/components/history_dropdown_menu.
 import 'package:proyecto_tec/features/commands/enums/command_types.dart';
 import 'package:proyecto_tec/features/commands/models/command.dart';
 import 'package:proyecto_tec/features/commands/services/command_service.dart';
+import 'package:proyecto_tec/features/commands/styles/instruction_colors.dart';
+import 'package:proyecto_tec/shared/components/ui/images/atta_face.dart';
 import 'package:proyecto_tec/shared/styles/colors.dart';
 
 class HistoryPage extends StatefulWidget {
@@ -46,18 +48,6 @@ class _HistoryPageState extends State<HistoryPage> {
     ),
   );
 
-  final Map<String, Color> stateInstructions = {
-    'Ciclo': secondaryGreen,
-    'Detección': primaryYellow,
-    'Lápiz': secondaryPurple,
-  };
-
-  final Map<String, Color> movementInstructions = {
-    'Avanzar': primaryBlue,
-    'Retroceder': primaryBlue,
-    'Girar': primaryOrange,
-  };
-
   final Map<String, double> paddingInstructions = {
     'Ciclo abierto': 20,
     'Ciclo cerrado': -20,
@@ -92,13 +82,6 @@ class _HistoryPageState extends State<HistoryPage> {
     );
   }
 
-  Color processInstruction(String instruction) {
-    final parts = instruction.split(' ');
-    return movementInstructions[parts.first] ??
-        stateInstructions[parts.first] ??
-        Colors.white;
-  }
-
   double processPadding(String instruction) {
     String shortInstruction = instruction.split(' ').take(2).join(' ');
     double preSum = tilePadding;
@@ -113,10 +96,10 @@ class _HistoryPageState extends State<HistoryPage> {
     return preSum;
   }
 
-  Widget? setTrailing(String instruction, int index) {
-    if (instruction == 'Ciclo cerrado' ||
-        instruction == "Detección finalizada" ||
-        instruction == "Lápiz desactivado") {
+  Widget? setTrailing(CommandType action, int index) {
+    if (action == CommandType.endCycle ||
+        action == CommandType.deactivateObjectDetection ||
+        action == CommandType.deactivateTool) {
       return null;
     }
 
@@ -126,7 +109,7 @@ class _HistoryPageState extends State<HistoryPage> {
         padding: const EdgeInsets.fromLTRB(0, 0, 0, 0),
         icon: Icon(
           Icons.delete,
-          color: Colors.grey[400],
+          color: instructionColorsFor(action).deleteIcon,
         ),
         onPressed: () {
           showDialog(
@@ -364,10 +347,9 @@ class _HistoryPageState extends State<HistoryPage> {
                                   child: Column(
                                     mainAxisAlignment: MainAxisAlignment.center,
                                     children: [
-                                      Image.asset(
-                                        'assets/surprised face.png',
-                                        width: 90,
-                                        height: 90,
+                                      const AttaFace(
+                                        size: 90,
+                                        variant: AttaFaceVariant.sad,
                                       ),
                                       const SizedBox(height: 10),
                                       Text(
@@ -434,36 +416,24 @@ class _HistoryPageState extends State<HistoryPage> {
                                     },
                                     children: List.generate(
                                       historial.commandHistory.length,
-                                      (index) => InstructionTile(
-                                        key: ValueKey('instruction_$index'),
-                                        color: processInstruction(
-                                          historial.commandHistory[index]
-                                              .toUiString(),
-                                        ),
-                                        tilePadding: processPadding(
-                                          historial.commandHistory[index]
-                                              .toUiString(),
-                                        ),
-                                        title: historial.commandHistory[index]
-                                            .toUiString(),
-                                        trailing: setTrailing(
-                                          historial.commandHistory[index]
-                                              .toUiString(),
-                                          index,
-                                        ),
-                                        onTap: !simplifiedMode &&
-                                                _isEditableCommand(
-                                                  historial
-                                                      .commandHistory[index],
-                                                )
-                                            ? () => _editCommand(
-                                                  index,
-                                                  historial
-                                                      .commandHistory[index],
-                                                )
-                                            : null,
-                                        index: index,
-                                      ),
+                                      (index) {
+                                        final command =
+                                            historial.commandHistory[index];
+                                        return InstructionTile(
+                                          key: ValueKey('instruction_$index'),
+                                          command: command,
+                                          tilePadding: processPadding(
+                                              command.toUiString()),
+                                          trailing: setTrailing(
+                                              command.action, index),
+                                          onTap: !simplifiedMode &&
+                                                  _isEditableCommand(command)
+                                              ? () =>
+                                                  _editCommand(index, command)
+                                              : null,
+                                          index: index,
+                                        );
+                                      },
                                     ),
                                   ),
                                 ),
