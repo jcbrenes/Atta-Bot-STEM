@@ -34,10 +34,12 @@ class _PredeterminedFiguresDialogState
         return Icons.crop_square;
       case PresetIcon.triangle:
         return Icons.change_history;
-      case PresetIcon.stepHigh:
-        return Icons.stacked_line_chart;
-      case PresetIcon.stepLow:
+      case PresetIcon.koch:
+        return Icons.ac_unit;
+      case PresetIcon.frequencyHorizontal:
         return Icons.show_chart;
+      case PresetIcon.frequencyVertical:
+        return Icons.stacked_line_chart;
     }
   }
 

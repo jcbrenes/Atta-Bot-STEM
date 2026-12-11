@@ -17,8 +17,9 @@ class InstructionPreset {
 enum PresetIcon {
   square,
   triangle,
-  stepHigh,
-  stepLow,
+  koch,
+  frequencyHorizontal,
+  frequencyVertical,
 }
 
 class PresetService {
@@ -39,24 +40,29 @@ class PresetService {
       icon: PresetIcon.triangle,
     ),
     InstructionPreset(
-      name: 'Frecuencia alta',
-      assetPath: 'assets/presets/frecuencia_alta.dat',
-      icon: PresetIcon.stepHigh,
+      name: 'Copo de Koch nivel 3',
+      assetPath: 'assets/presets/copo_koch_nivel_3.dat',
+      icon: PresetIcon.koch,
     ),
     InstructionPreset(
-      name: 'Frecuencia alta con ciclo',
-      assetPath: 'assets/presets/frecuencia_alta_con_ciclo.dat',
-      icon: PresetIcon.stepHigh,
+      name: 'Frecuencia horizontal',
+      assetPath: 'assets/presets/frecuencia_horizontal.dat',
+      icon: PresetIcon.frequencyHorizontal,
     ),
     InstructionPreset(
-      name: 'Frecuencia baja',
-      assetPath: 'assets/presets/frecuencia_baja.dat',
-      icon: PresetIcon.stepLow,
+      name: 'Frecuencia horizontal con ciclo',
+      assetPath: 'assets/presets/frecuencia_horizontal_con_ciclo.dat',
+      icon: PresetIcon.frequencyHorizontal,
     ),
     InstructionPreset(
-      name: 'Frecuencia baja con ciclo',
-      assetPath: 'assets/presets/frecuencia_baja_con_ciclo.dat',
-      icon: PresetIcon.stepLow,
+      name: 'Frecuencia vertical',
+      assetPath: 'assets/presets/frecuencia_vertical.dat',
+      icon: PresetIcon.frequencyVertical,
+    ),
+    InstructionPreset(
+      name: 'Frecuencia vertical con ciclo',
+      assetPath: 'assets/presets/frecuencia_vertical_con_ciclo.dat',
+      icon: PresetIcon.frequencyVertical,
     ),
   ];
 
